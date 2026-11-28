@@ -4,139 +4,281 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cadastro de Clientes | Michelle Lacerda</title>
-  <meta name="description" content="Sistema web de cadastro de clientes: incluir, editar, buscar, filtrar e exportar para Excel. Projeto de portfólio de Michelle Lacerda.">
+  <meta name="description" content="Sistema web de gestão de clientes: painel com indicadores, CPF/CNPJ, busca de CEP, histórico de contatos, importação e exportação para Excel.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f4f6fb;
       --card: #ffffff;
       --line: #e3e7f0;
+      --line-2: #eef1f7;
       --text: #1b2335;
       --muted: #67718a;
       --brand: #3b5bdb;
       --brand-dark: #2f4ac0;
       --brand-soft: #e8edff;
       --danger: #c92a2a;
-      --st-ativo: #1e7b4a;   --st-ativo-bg: #e3f6eb;
-      --st-lead: #9c5a00;    --st-lead-bg: #fff2d6;
-      --st-inativo: #5c6375; --st-inativo-bg: #eceef3;
+      --danger-soft: #fdecec;
+      --warn: #b35c00;
+      --warn-soft: #fff2d6;
+      --st-ativo: #1e7b4a;   --st-ativo-bg: #e3f6eb;   --st-ativo-bar: #2f9e64;
+      --st-lead: #9c5a00;    --st-lead-bg: #fff2d6;    --st-lead-bar: #e8a100;
+      --st-inativo: #5c6375; --st-inativo-bg: #eceef3; --st-inativo-bar: #98a0b3;
+      --shadow: 0 1px 2px rgba(16, 23, 42, .04), 0 4px 16px rgba(16, 23, 42, .05);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; font-size: 15px; }
     a { color: inherit; }
     button, input, select, textarea { font: inherit; color: inherit; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 
-    /* Topo */
-    .top { background: #10172a; color: #fff; }
-    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 58px; gap: 12px; }
-    .top a { color: #b9c3dd; text-decoration: none; font-size: .9rem; }
+    /* Faixa do portfólio */
+    .top { background: #10172a; color: #fff; font-size: .88rem; }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 46px; gap: 12px; }
+    .top a { color: #b9c3dd; text-decoration: none; }
     .top a:hover { color: #fff; }
-    .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
-    .brand span { color: #ffb547; }
+    .top .brand { font-family: 'Space Grotesk', sans-serif; font-weight: 700; }
+    .top .brand span { color: #ffb547; }
 
-    header.hero { padding: 30px 0 18px; }
-    .kicker { font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--brand); }
-    h1 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.7rem, 3.6vw, 2.3rem); margin: 4px 0 6px; }
-    .hero p { color: var(--muted); max-width: 680px; }
+    /* Cabeçalho do sistema */
+    .app-head { background: var(--card); border-bottom: 1px solid var(--line); }
+    .app-head .wrap { display: flex; align-items: center; gap: 22px; height: 66px; }
+    .product { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.12rem; white-space: nowrap; }
+    .product .logo { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 1rem; }
+    .product small { font-family: 'Inter', sans-serif; font-weight: 500; font-size: .72rem; color: var(--muted); display: block; line-height: 1; }
+    .tabs { display: flex; gap: 4px; height: 100%; }
+    .tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 0 14px; cursor: pointer; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+    .tab:hover { color: var(--text); }
+    .tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+    .tab .badge { background: var(--danger); color: #fff; font-size: .7rem; border-radius: 999px; padding: 0 6px; min-width: 18px; text-align: center; }
+    .app-head .spacer { flex: 1; }
 
-    /* Estatísticas */
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0; }
-    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
-    .stat span { color: var(--muted); font-size: .82rem; display: flex; align-items: center; gap: 7px; }
-    .stat b { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; display: block; margin-top: 2px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; }
-
-    /* Barra de ferramentas */
-    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px; border-bottom: 1px solid var(--line); }
-    .search { flex: 1 1 240px; position: relative; }
-    .search input { width: 100%; padding: 10px 12px 10px 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-    .search::before { content: "🔍"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: .85rem; opacity: .6; }
-    .toolbar select { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
-    .btn { padding: 10px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; font-size: .9rem; white-space: nowrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 15px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-weight: 600; font-size: .88rem; white-space: nowrap; }
     .btn:hover { border-color: var(--brand); color: var(--brand); }
     .btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
     .btn-primary:hover { background: var(--brand-dark); color: #fff; }
-    .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
-    .more { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fafbfe; font-size: .85rem; align-items: center; color: var(--muted); }
-    .more .btn { padding: 7px 12px; font-size: .82rem; }
-    .more .spacer { flex: 1; }
+    .btn-danger:hover, .btn-danger-solid { border-color: var(--danger); color: var(--danger); }
+    .btn-sm { padding: 6px 11px; font-size: .8rem; border-radius: 8px; }
+    .icon { background: none; border: 1px solid transparent; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: .95rem; display: inline-grid; place-items: center; }
+    .icon:hover { background: var(--brand-soft); }
 
-    /* Tabela */
-    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-    th { text-align: left; font-size: .76rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    main { padding: 24px 0 40px; }
+    .view[hidden] { display: none; }
+    .page-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .page-title h1 { font-family: 'Space Grotesk', sans-serif; font-size: 1.6rem; }
+    .page-title p { color: var(--muted); font-size: .9rem; }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 6px; gap: 10px; }
+    .card-head h2 { font-size: .98rem; font-weight: 700; }
+    .card-head span { color: var(--muted); font-size: .8rem; }
+    .card-body { padding: 10px 18px 18px; }
+
+    /* Painel */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    .kpi { padding: 16px 18px; }
+    .kpi .label { color: var(--muted); font-size: .82rem; font-weight: 500; }
+    .kpi .value { font-family: 'Space Grotesk', sans-serif; font-size: 2rem; font-weight: 700; line-height: 1.1; margin: 6px 0 4px; }
+    .kpi .hint { font-size: .8rem; color: var(--muted); }
+    .kpi .hint.up { color: var(--st-ativo); }
+    .kpi .hint.alert { color: var(--danger); font-weight: 600; }
+    .dash { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+    .dash .col { display: grid; gap: 14px; align-content: start; }
+
+    /* Gráfico de colunas */
+    .cols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; align-items: end; height: 190px; padding-top: 20px; border-bottom: 1px solid var(--line); position: relative; }
+    .col-item { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; outline: none; }
+    .col-bar { width: min(44px, 70%); background: var(--brand); border-radius: 4px 4px 0 0; min-height: 2px; transition: height .3s; }
+    .col-item .v { font-size: .8rem; font-weight: 600; margin-bottom: 4px; }
+    .col-item:hover .col-bar, .col-item:focus .col-bar { background: var(--brand-dark); }
+    .col-labels { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-top: 8px; }
+    .col-labels span { text-align: center; color: var(--muted); font-size: .78rem; text-transform: capitalize; }
+    .tip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: #10172a; color: #fff; font-size: .76rem; padding: 6px 9px; border-radius: 7px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 3; }
+    .col-item:hover .tip, .col-item:focus .tip, .hbar:hover .tip, .hbar:focus .tip { opacity: 1; }
+
+    /* Barras horizontais */
+    .hbars { display: grid; gap: 12px; }
+    .hbar { display: grid; grid-template-columns: 150px 1fr 44px; gap: 10px; align-items: center; position: relative; outline: none; font-size: .88rem; }
+    .hbar .track { height: 12px; display: flex; align-items: center; }
+    .hbar .fill { height: 12px; border-radius: 0 4px 4px 0; min-width: 2px; }
+    .hbar .n { text-align: right; font-weight: 600; }
+    .hbar .tip { left: 160px; transform: none; }
+    .stack { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; margin-bottom: 14px; }
+    .stack i { display: block; height: 100%; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .84rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend b { font-weight: 700; }
+    .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Retornos */
+    .agenda { list-style: none; display: grid; }
+    .agenda li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+    .agenda li:last-child { border-bottom: none; }
+    .agenda .when { font-size: .75rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--brand-soft); color: var(--brand); white-space: nowrap; min-width: 74px; text-align: center; }
+    .agenda .when.late { background: var(--danger-soft); color: var(--danger); }
+    .agenda .when.today { background: var(--warn-soft); color: var(--warn); }
+    .agenda button { background: none; border: none; text-align: left; cursor: pointer; flex: 1; min-width: 0; }
+    .agenda button b { display: block; font-weight: 600; font-size: .9rem; }
+    .agenda button small { color: var(--muted); font-size: .8rem; }
+    .agenda button:hover b { color: var(--brand); }
+    .empty-sm { color: var(--muted); font-size: .88rem; padding: 14px 0; text-align: center; }
+
+    /* Lista de clientes */
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 14px; border-bottom: 1px solid var(--line); }
+    .search { flex: 1 1 260px; position: relative; }
+    .search input { width: 100%; padding: 9px 12px 9px 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .search::before { content: "🔍"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: .82rem; opacity: .6; }
+    .toolbar select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+    .subbar { display: flex; gap: 8px; flex-wrap: wrap; padding: 9px 14px; border-bottom: 1px solid var(--line); background: #fafbfe; font-size: .84rem; align-items: center; color: var(--muted); min-height: 50px; }
+    .subbar .spacer { flex: 1; }
+    .bulk { display: none; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); font-weight: 600; }
+    .subbar.selecting .bulk { display: flex; }
+    .subbar.selecting .normal { display: none; }
+    .normal { display: contents; }
+    .bulk select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: .82rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th { text-align: left; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 11px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
     th button { background: none; border: none; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
     th button:hover { color: var(--text); }
-    th button .arr { opacity: .35; }
+    th .arr { opacity: .35; }
     th[aria-sort="ascending"] .arr, th[aria-sort="descending"] .arr { opacity: 1; color: var(--brand); }
-    td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+    tbody tr { cursor: pointer; }
     tbody tr:hover { background: #fafbff; }
+    tbody tr.sel { background: #f2f5ff; }
     tbody tr:last-child td { border-bottom: none; }
-    .who { display: flex; align-items: center; gap: 12px; }
-    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: .85rem; flex: none; }
+    .ck { width: 40px; padding-right: 0; }
+    .ck input { width: 16px; height: 16px; cursor: pointer; accent-color: var(--brand); }
+    .who { display: flex; align-items: center; gap: 11px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; font-size: .8rem; flex: none; }
+    .avatar.pj { border-radius: 10px; background: #efe9ff; color: #5b3fc4; }
     .who b { display: block; font-weight: 600; }
-    .who small { color: var(--muted); font-size: .82rem; word-break: break-all; }
-    .status { display: inline-block; font-size: .76rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .who small { color: var(--muted); font-size: .8rem; word-break: break-all; }
+    .status { display: inline-block; font-size: .74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
     .status.ativo { color: var(--st-ativo); background: var(--st-ativo-bg); }
     .status.lead { color: var(--st-lead); background: var(--st-lead-bg); }
     .status.inativo { color: var(--st-inativo); background: var(--st-inativo-bg); }
+    .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tagc { font-size: .72rem; padding: 2px 8px; border-radius: 6px; background: var(--line-2); color: var(--muted); white-space: nowrap; }
+    .ret { font-size: .82rem; white-space: nowrap; }
+    .ret.late { color: var(--danger); font-weight: 600; }
+    .ret.today { color: var(--warn); font-weight: 600; }
     .muted { color: var(--muted); }
-    .actions { display: flex; gap: 4px; justify-content: flex-end; }
-    .icon { background: none; border: 1px solid transparent; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: .95rem; }
-    .icon:hover { background: var(--brand-soft); }
-    .icon.del:hover { background: #fdecec; }
     .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
     .empty b { display: block; color: var(--text); font-size: 1.05rem; margin-bottom: 4px; }
 
-    .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); flex-wrap: wrap; }
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--line); font-size: .84rem; color: var(--muted); flex-wrap: wrap; }
     .pager .btns { display: flex; gap: 6px; }
-    .pager .btn { padding: 6px 12px; }
     .pager .btn:disabled { opacity: .4; cursor: default; border-color: var(--line); color: inherit; }
 
-    /* Janela do formulário */
-    dialog { margin: auto; border: none; border-radius: 18px; padding: 0; width: min(560px, calc(100% - 24px)); box-shadow: 0 30px 80px rgba(16, 23, 42, .35); color: var(--text); }
+    /* Ficha lateral */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(16, 23, 42, .35); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 30; }
+    .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--card); z-index: 31; transform: translateX(100%); transition: transform .25s; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(16, 23, 42, .15); }
+    body.drawer-open .drawer { transform: none; }
+    body.drawer-open .drawer-bg { opacity: 1; pointer-events: auto; }
+    .dr-head { padding: 18px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 12px; align-items: flex-start; }
+    .dr-head .avatar { width: 48px; height: 48px; font-size: 1rem; }
+    .dr-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; line-height: 1.2; }
+    .dr-head .meta { display: flex; gap: 8px; align-items: center; margin-top: 5px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); }
+    .dr-head .grow { flex: 1; min-width: 0; }
+    .dr-actions { display: flex; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+    .dr-body { overflow: auto; flex: 1; padding: 6px 20px 24px; }
+    .dr-sec { padding: 14px 0; border-bottom: 1px solid var(--line-2); }
+    .dr-sec:last-child { border-bottom: none; }
+    .dr-sec h3 { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px; }
+    .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: .9rem; }
+    .kv dt { color: var(--muted); }
+    .kv dd { word-break: break-word; }
+    .kv a { color: var(--brand); text-decoration: none; }
+    .obs { background: #fafbfe; border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; font-size: .9rem; white-space: pre-wrap; }
+    .note-form { display: grid; gap: 8px; margin-bottom: 14px; }
+    .note-form .r { display: flex; gap: 8px; }
+    .note-form select, .note-form textarea { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); font-size: .88rem; }
+    .note-form textarea { width: 100%; resize: vertical; min-height: 60px; }
+    .timeline { list-style: none; position: relative; }
+    .timeline::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+    .timeline li { display: flex; gap: 12px; padding: 6px 0 12px; position: relative; }
+    .timeline .ti { width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 2px solid var(--line); display: grid; place-items: center; font-size: .8rem; flex: none; z-index: 1; }
+    .timeline .tc { flex: 1; min-width: 0; font-size: .88rem; }
+    .timeline .tc small { color: var(--muted); font-size: .76rem; display: flex; justify-content: space-between; gap: 8px; }
+    .timeline .tc p { margin-top: 2px; white-space: pre-wrap; word-break: break-word; }
+    .timeline .x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: .76rem; }
+    .timeline .x:hover { color: var(--danger); }
+
+    /* Formulário */
+    dialog { margin: auto; border: none; border-radius: 18px; padding: 0; width: min(640px, calc(100% - 20px)); box-shadow: 0 30px 80px rgba(16, 23, 42, .35); color: var(--text); }
     dialog::backdrop { background: rgba(16, 23, 42, .5); }
-    .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-bottom: 1px solid var(--line); }
     .dlg-head h2 { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; }
-    .dlg-body { padding: 18px 22px; display: grid; gap: 14px; max-height: 70vh; overflow: auto; }
+    .dlg-body { padding: 6px 22px 18px; max-height: min(70vh, 640px); overflow: auto; }
     .dlg-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--line); background: #fafbfe; border-radius: 0 0 18px 18px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .row.r3 { grid-template-columns: 2fr 1fr; }
-    .field { display: grid; gap: 5px; }
-    .field label { font-size: .84rem; font-weight: 600; }
+    fieldset { border: none; padding: 14px 0 4px; display: grid; gap: 12px; border-bottom: 1px solid var(--line-2); }
+    fieldset:last-child { border-bottom: none; }
+    legend { font-size: .74rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; padding: 10px 0 0; float: left; width: 100%; }
+    legend + * { clear: both; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-addr { display: grid; grid-template-columns: 2.4fr 1fr; gap: 12px; }
+    .grid-city { display: grid; grid-template-columns: 1.3fr 1.3fr .7fr; gap: 12px; }
+    .field { display: grid; gap: 5px; align-content: start; }
+    .field label { font-size: .82rem; font-weight: 600; }
     .field label i { color: var(--danger); font-style: normal; }
-    .field input, .field select, .field textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); width: 100%; }
-    .field textarea { resize: vertical; min-height: 76px; }
-    .field .err { color: var(--danger); font-size: .78rem; min-height: 0; }
+    .field input, .field select, .field textarea { padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); width: 100%; }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .field .err { color: var(--danger); font-size: .76rem; }
+    .field .help { color: var(--muted); font-size: .76rem; }
+    .field .help.ok { color: var(--st-ativo); }
+    .field .help.bad { color: var(--danger); }
     .field.invalid input { border-color: var(--danger); background: #fff7f7; }
+    .seg { display: inline-grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; width: fit-content; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 16px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: .85rem; color: var(--muted); }
+    .seg input:checked + label { background: #fff; color: var(--brand); box-shadow: 0 1px 3px rgba(16, 23, 42, .12); }
+    .seg input:focus-visible + label { outline: 2px solid var(--brand); }
 
     /* Aviso rápido */
-    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); background: #10172a; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: .9rem; opacity: 0; transition: .2s; pointer-events: none; z-index: 50; }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); background: #10172a; color: #fff; padding: 10px 12px 10px 18px; border-radius: 12px; font-size: .9rem; opacity: 0; transition: .2s; pointer-events: none; z-index: 60; display: flex; align-items: center; gap: 14px; box-shadow: 0 10px 30px rgba(16, 23, 42, .3); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .toast button { background: none; border: none; color: #9db4ff; font-weight: 700; cursor: pointer; padding: 4px 6px; }
+    .toast button[hidden] { display: none; }
 
     .note { color: var(--muted); font-size: .8rem; margin: 14px 2px 0; }
-    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 36px 0; }
+    footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 10px 0 36px; }
     footer a { color: var(--brand); text-decoration: none; font-weight: 600; }
 
-    @media (max-width: 820px) {
-      .stats { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 980px) {
+      .kpis { grid-template-columns: 1fr 1fr; }
+      .dash { grid-template-columns: 1fr; }
+      .c-city, .c-tags { display: none; }
+    }
+    @media (max-width: 760px) {
+      .app-head .wrap { height: auto; flex-wrap: wrap; gap: 0 12px; padding-top: 10px; }
+      .tabs { order: 3; width: 100%; height: 44px; }
+      .app-head .spacer { display: none; }
+      .app-head .btn-primary { margin-left: auto; }
       thead { display: none; }
       table, tbody, tr, td { display: block; width: 100%; }
-      tbody tr { padding: 12px 14px; border-bottom: 1px solid var(--line); position: relative; }
-      td { border: none; padding: 3px 0; }
-      td.c-who { padding-right: 80px; margin-bottom: 4px; }
-      td[data-label]:not(.c-who):not(.c-act)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .8rem; }
-      td.c-act { position: absolute; top: 12px; right: 10px; width: auto; padding: 0; }
+      tbody tr { padding: 12px 14px 12px 46px; border-bottom: 1px solid var(--line-2); position: relative; }
+      td { border: none; padding: 2px 0; }
+      td.ck { position: absolute; left: 14px; top: 20px; width: auto; }
+      td.c-city, td.c-tags { display: block; }
+      td[data-label]:not(.c-who)::before { content: attr(data-label) ": "; color: var(--muted); font-size: .8rem; }
+      td.c-who { margin-bottom: 4px; }
+      td.c-tags:empty, td.c-ret:empty { display: none; }
+      .grid2, .grid-addr, .grid-city { grid-template-columns: 1fr; }
+      .hbar { grid-template-columns: 120px 1fr 36px; }
+      .hbar .tip { left: 0; }
     }
     @media (max-width: 520px) {
-      .row, .row.r3 { grid-template-columns: 1fr; }
-      .toolbar .btn-primary { flex: 1 1 100%; }
-      .toolbar select { flex: 1; }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi .value { font-size: 1.6rem; }
+      .cols, .col-labels { gap: 6px; }
+      .product small { display: none; }
+      .toolbar select { flex: 1 1 100%; }
     }
   </style>
 </head>
@@ -149,50 +291,119 @@
     </div>
   </div>
 
+  <div class="app-head">
+    <div class="wrap">
+      <div class="product"><span class="logo">👥</span><div>Cadastro de Clientes<small>Projeto de portfólio · dados de demonstração</small></div></div>
+      <div class="tabs" role="tablist" aria-label="Seções">
+        <button class="tab" role="tab" id="tab-painel" aria-controls="view-painel" aria-selected="true">📊 Painel</button>
+        <button class="tab" role="tab" id="tab-clientes" aria-controls="view-clientes" aria-selected="false">👤 Clientes <span class="badge" id="badge-late" hidden></span></button>
+      </div>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" id="new">+ Novo cliente</button>
+    </div>
+  </div>
+
   <main class="wrap">
-    <header class="hero">
-      <span class="kicker">Projeto do portfólio · Sistema web</span>
-      <h1>Cadastro de clientes</h1>
-      <p>Um sistema simples para pequenos negócios organizarem seus clientes: cadastre, edite, busque, filtre por situação e exporte a lista para o Excel.</p>
-    </header>
 
-    <section class="stats" aria-label="Resumo">
-      <div class="stat"><span>Total de clientes</span><b id="n-total">0</b></div>
-      <div class="stat"><span><i class="dot" style="background: var(--st-ativo)"></i>Ativos</span><b id="n-ativo">0</b></div>
-      <div class="stat"><span><i class="dot" style="background: #e8a100"></i>Interessados</span><b id="n-lead">0</b></div>
-      <div class="stat"><span><i class="dot" style="background: var(--st-inativo)"></i>Inativos</span><b id="n-inativo">0</b></div>
-    </section>
+    <!-- PAINEL -->
+    <section class="view" id="view-painel" role="tabpanel" aria-labelledby="tab-painel">
+      <div class="page-title">
+        <div><h1>Painel</h1><p id="today-label"></p></div>
+        <button class="btn btn-sm" id="sample-dash">Carregar dados de exemplo</button>
+      </div>
 
-    <section class="panel" aria-label="Lista de clientes">
-      <div class="toolbar">
-        <div class="search">
-          <label class="sr-only" for="q">Buscar</label>
-          <input id="q" type="search" placeholder="Buscar por nome, e-mail, telefone ou cidade" autocomplete="off">
+      <div class="kpis">
+        <div class="card kpi"><div class="label">Total de clientes</div><div class="value" id="k-total">0</div><div class="hint" id="k-total-h">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">Clientes ativos</div><div class="value" id="k-ativos">0</div><div class="hint" id="k-ativos-h">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">Novos nos últimos 30 dias</div><div class="value" id="k-novos">0</div><div class="hint" id="k-novos-h">&nbsp;</div></div>
+        <div class="card kpi"><div class="label">Retornos pendentes</div><div class="value" id="k-ret">0</div><div class="hint" id="k-ret-h">&nbsp;</div></div>
+      </div>
+
+      <div class="dash">
+        <div class="col">
+          <div class="card">
+            <div class="card-head"><h2>Novos clientes por mês</h2><span>últimos 6 meses</span></div>
+            <div class="card-body"><div class="cols" id="chart-months"></div><div class="col-labels" id="chart-months-l"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Principais cidades</h2><span>quantidade de clientes</span></div>
+            <div class="card-body"><div class="hbars" id="chart-cities"></div></div>
+          </div>
         </div>
-        <label class="sr-only" for="f-status">Filtrar por situação</label>
-        <select id="f-status">
-          <option value="">Todas as situações</option>
-          <option value="ativo">Ativos</option>
-          <option value="lead">Interessados</option>
-          <option value="inativo">Inativos</option>
-        </select>
-        <button class="btn btn-primary" id="new">+ Novo cliente</button>
+        <div class="col">
+          <div class="card">
+            <div class="card-head"><h2>Clientes por situação</h2></div>
+            <div class="card-body" id="chart-status"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Próximos retornos</h2><span>contatos agendados</span></div>
+            <div class="card-body"><ul class="agenda" id="agenda"></ul></div>
+          </div>
+        </div>
       </div>
-      <div class="more">
-        <span id="count">0 clientes</span>
-        <span class="spacer"></span>
-        <button class="btn" id="sample">Carregar exemplo</button>
-        <button class="btn" id="export">Exportar para Excel (CSV)</button>
-        <button class="btn btn-danger" id="clear">Apagar tudo</button>
-      </div>
-      <div id="table"></div>
-      <div class="pager" id="pager"></div>
     </section>
-    <p class="note">🔒 Os dados ficam salvos apenas neste navegador. Nada é enviado para a internet. Os clientes de exemplo são fictícios.</p>
+
+    <!-- CLIENTES -->
+    <section class="view" id="view-clientes" role="tabpanel" aria-labelledby="tab-clientes" hidden>
+      <div class="page-title">
+        <div><h1>Clientes</h1><p>Clique em um cliente para ver a ficha completa e o histórico de contatos.</p></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="search">
+            <label class="sr-only" for="q">Buscar</label>
+            <input id="q" type="search" placeholder="Buscar por nome, e-mail, telefone, CPF/CNPJ ou cidade" autocomplete="off">
+          </div>
+          <label class="sr-only" for="f-status">Situação</label>
+          <select id="f-status"><option value="">Todas as situações</option><option value="ativo">Ativos</option><option value="lead">Interessados</option><option value="inativo">Inativos</option></select>
+          <label class="sr-only" for="f-tipo">Tipo</label>
+          <select id="f-tipo"><option value="">Pessoa física e empresa</option><option value="pf">Pessoa física</option><option value="pj">Empresa</option></select>
+          <label class="sr-only" for="f-tag">Etiqueta</label>
+          <select id="f-tag"></select>
+        </div>
+        <div class="subbar" id="subbar">
+          <div class="bulk">
+            <span id="sel-count">0 selecionados</span>
+            <label class="sr-only" for="bulk-status">Mudar situação dos selecionados</label>
+            <select id="bulk-status"><option value="">Mudar situação para…</option><option value="ativo">Ativo</option><option value="lead">Interessado</option><option value="inativo">Inativo</option></select>
+            <button class="btn btn-sm btn-danger" id="bulk-del">Excluir selecionados</button>
+            <button class="btn btn-sm" id="bulk-clear">Limpar seleção</button>
+          </div>
+          <div class="normal">
+            <span id="count">0 clientes</span>
+            <span class="spacer"></span>
+            <button class="btn btn-sm" id="sample">Carregar exemplo</button>
+            <button class="btn btn-sm" id="import">Importar CSV</button>
+            <button class="btn btn-sm" id="export">Exportar para Excel</button>
+            <button class="btn btn-sm btn-danger" id="clear">Apagar tudo</button>
+            <input type="file" id="file" accept=".csv,text/csv" hidden>
+          </div>
+        </div>
+        <div id="table"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+      <p class="note">🔒 Os dados ficam salvos apenas neste navegador. A busca de CEP consulta o serviço público ViaCEP. Os clientes de exemplo são fictícios.</p>
+    </section>
   </main>
 
   <footer>Projeto de demonstração criado por <a href="/">Michelle Lacerda</a> · <a href="/#projetos">ver mais projetos</a></footer>
 
+  <!-- Ficha do cliente -->
+  <div class="drawer-bg" id="drawer-bg"></div>
+  <aside class="drawer" id="drawer" aria-label="Ficha do cliente" aria-hidden="true">
+    <div class="dr-head">
+      <span class="avatar" id="dr-avatar"></span>
+      <div class="grow"><h2 id="dr-name"></h2><div class="meta" id="dr-meta"></div></div>
+      <button class="icon" id="dr-close" aria-label="Fechar ficha">✕</button>
+    </div>
+    <div class="dr-actions">
+      <button class="btn btn-sm" id="dr-edit">✏️ Editar</button>
+      <button class="btn btn-sm btn-danger" id="dr-del">🗑️ Excluir</button>
+    </div>
+    <div class="dr-body" id="dr-body"></div>
+  </aside>
+
+  <!-- Formulário -->
   <dialog id="dlg" aria-labelledby="dlg-title">
     <form id="form" novalidate>
       <div class="dlg-head">
@@ -200,18 +411,46 @@
         <button type="button" class="icon" id="close" aria-label="Fechar">✕</button>
       </div>
       <div class="dlg-body">
-        <div class="field"><label for="nome">Nome completo <i>*</i></label><input id="nome" maxlength="80" autocomplete="off"><span class="err"></span></div>
-        <div class="row">
-          <div class="field"><label for="email">E-mail <i>*</i></label><input id="email" type="email" maxlength="80" autocomplete="off" placeholder="nome@exemplo.com"><span class="err"></span></div>
-          <div class="field"><label for="tel">Telefone <i>*</i></label><input id="tel" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="(00) 00000-0000"><span class="err"></span></div>
-        </div>
-        <div class="row r3">
-          <div class="field"><label for="cidade">Cidade</label><input id="cidade" maxlength="50" autocomplete="off"><span class="err"></span></div>
-          <div class="field"><label for="uf">UF</label><select id="uf"></select><span class="err"></span></div>
-        </div>
-        <div class="field"><label for="status">Situação</label>
-          <select id="status"><option value="lead">Interessado</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select><span class="err"></span></div>
-        <div class="field"><label for="obs">Observações</label><textarea id="obs" maxlength="300" placeholder="Ex.: prefere contato por WhatsApp à tarde"></textarea><span class="err"></span></div>
+        <fieldset>
+          <legend>Dados principais</legend>
+          <div class="seg" role="radiogroup" aria-label="Tipo de cliente">
+            <input type="radio" name="tipo" id="tipo-pf" value="pf" checked><label for="tipo-pf">Pessoa física</label>
+            <input type="radio" name="tipo" id="tipo-pj" value="pj"><label for="tipo-pj">Empresa</label>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="nome" id="l-nome">Nome completo <i>*</i></label><input id="nome" maxlength="90" autocomplete="off"><span class="err"></span></div>
+            <div class="field"><label for="doc" id="l-doc">CPF</label><input id="doc" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="000.000.000-00"><span class="err"></span></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="email">E-mail <i>*</i></label><input id="email" type="email" maxlength="90" autocomplete="off" placeholder="nome@exemplo.com"><span class="err"></span></div>
+            <div class="field"><label for="tel">Telefone <i>*</i></label><input id="tel" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="(00) 00000-0000"><span class="err"></span></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Endereço</legend>
+          <div class="grid2">
+            <div class="field"><label for="cep">CEP</label><input id="cep" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="00000-000"><span class="help" id="cep-help">Digite o CEP para preencher o endereço automaticamente.</span></div>
+          </div>
+          <div class="grid-addr">
+            <div class="field"><label for="rua">Rua / Avenida</label><input id="rua" maxlength="90" autocomplete="off"></div>
+            <div class="field"><label for="numero">Número</label><input id="numero" maxlength="12" autocomplete="off"></div>
+          </div>
+          <div class="grid-city">
+            <div class="field"><label for="bairro">Bairro</label><input id="bairro" maxlength="60" autocomplete="off"></div>
+            <div class="field"><label for="cidade">Cidade</label><input id="cidade" maxlength="60" autocomplete="off"></div>
+            <div class="field"><label for="uf">UF</label><select id="uf"></select></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Relacionamento</legend>
+          <div class="grid2">
+            <div class="field"><label for="status">Situação</label>
+              <select id="status"><option value="lead">Interessado</option><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div>
+            <div class="field"><label for="retorno">Próximo contato</label><input id="retorno" type="date"><span class="help">Aparece em “Próximos retornos” no painel.</span></div>
+          </div>
+          <div class="field"><label for="tags-in">Etiquetas</label><input id="tags-in" maxlength="120" autocomplete="off" placeholder="Ex.: VIP, indicação, orçamento" list="tag-list"><span class="help">Separe por vírgulas.</span><datalist id="tag-list"></datalist></div>
+          <div class="field"><label for="obs">Observações</label><textarea id="obs" maxlength="500" placeholder="Ex.: prefere contato por WhatsApp à tarde"></textarea></div>
+        </fieldset>
       </div>
       <div class="dlg-foot">
         <button type="button" class="btn" id="cancel">Cancelar</button>
@@ -220,243 +459,532 @@
     </form>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-act" hidden>Desfazer</button></div>
 
   <script>
-    const KEY = 'cadastro-michelle-v1';
-    const PER_PAGE = 8;
+    /* ---------- Configuração e utilitários ---------- */
+    const KEY = 'cadastro-michelle-v2', OLD_KEY = 'cadastro-michelle-v1';
+    const PER_PAGE = 10;
     const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
     const STATUS = { ativo: 'Ativo', lead: 'Interessado', inativo: 'Inativo' };
+    const STATUS_BAR = { ativo: 'var(--st-ativo-bar)', lead: 'var(--st-lead-bar)', inativo: 'var(--st-inativo-bar)' };
+    const NOTE_TYPES = { ligacao: ['📞', 'Ligação'], email: ['✉️', 'E-mail'], reuniao: ['🤝', 'Reunião'], whatsapp: ['💬', 'WhatsApp'], nota: ['📝', 'Anotação'] };
     const $ = id => document.getElementById(id);
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const digits = s => String(s).replace(/\D/g, '');
-    const fmtDate = iso => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
-    const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const digits = s => String(s ?? '').replace(/\D/g, '');
+    const pad = n => String(n).padStart(2, '0');
+    const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = () => iso(new Date());
+    const addDays = (n, from = new Date()) => { const d = new Date(from); d.setDate(d.getDate() + n); return iso(d); };
+    const fmtDate = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '';
+    const daysUntil = s => Math.round((new Date(s + 'T12:00') - new Date(today() + 'T12:00')) / 86400000);
+    const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
-    let list = load();
-    let state = { q: '', status: '', sort: 'criado', dir: 'desc', page: 1 };
-    let editing = null;
-
-    function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
-    function save() { localStorage.setItem(KEY, JSON.stringify(list)); }
-
-    function maskPhone(v) {
-      const d = digits(v).slice(0, 11);
-      if (d.length <= 2) return d.length ? `(${d}` : '';
+    const maskPhone = v => { const d = digits(v).slice(0, 11);
+      if (!d) return ''; if (d.length <= 2) return `(${d}`;
       if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
       if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
-      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-    }
-    const initials = n => n.trim().split(/\s+/).filter(Boolean).map(p => p[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase();
+      return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; };
+    const maskCPF = v => digits(v).slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+    const maskCNPJ = v => digits(v).slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    const maskCEP = v => digits(v).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
 
-    function toast(msg) {
-      $('toast').textContent = msg;
+    function validCPF(v) {
+      const d = digits(v); if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+      const calc = n => { let s = 0; for (let i = 0; i < n; i++) s += +d[i] * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+      return calc(9) === +d[9] && calc(10) === +d[10];
+    }
+    function validCNPJ(v) {
+      const d = digits(v); if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+      const calc = n => { const w = n === 12 ? [5,4,3,2,9,8,7,6,5,4,3,2] : [6,5,4,3,2,9,8,7,6,5,4,3,2];
+        const s = w.reduce((a, x, i) => a + x * +d[i], 0); const r = s % 11; return r < 2 ? 0 : 11 - r; };
+      return calc(12) === +d[12] && calc(13) === +d[13];
+    }
+    const initials = (n, tipo) => { const p = n.trim().split(/\s+/).filter(w => w.length > 2 || /^[A-Z]/.test(w));
+      return tipo === 'pj' ? (p[0] || '?').slice(0, 2).toUpperCase() : ((p[0]?.[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
+
+    /* ---------- Dados ---------- */
+    let list = load();
+    let sel = new Set();
+    let state = { q: '', status: '', tipo: '', tag: '', sort: 'criado', dir: 'desc', page: 1 };
+    let editing = null, openId = null, lastDeleted = null;
+
+    function load() {
+      try {
+        const v2 = JSON.parse(localStorage.getItem(KEY));
+        if (v2) return v2;
+        const v1 = JSON.parse(localStorage.getItem(OLD_KEY)) || [];   // migra a versão simples
+        return v1.map(c => ({ tipo: 'pf', doc: '', cep: '', rua: '', numero: '', bairro: '', tags: [], retorno: '', interacoes: [], ...c }));
+      } catch { return []; }
+    }
+    const save = () => localStorage.setItem(KEY, JSON.stringify(list));
+    const byId = id => list.find(c => c.id === id);
+    const allTags = () => [...new Set(list.flatMap(c => c.tags))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    function toast(msg, undo) {
+      $('toast-msg').textContent = msg;
+      $('toast-act').hidden = !undo;
+      $('toast-act').onclick = () => { undo(); $('toast').classList.remove('show'); };
       $('toast').classList.add('show');
       clearTimeout(toast.t);
-      toast.t = setTimeout(() => $('toast').classList.remove('show'), 2200);
+      toast.t = setTimeout(() => $('toast').classList.remove('show'), undo ? 6000 : 2400);
     }
 
+    /* ---------- Abas ---------- */
+    function showView(name) {
+      for (const v of ['painel', 'clientes']) {
+        $('view-' + v).hidden = v !== name;
+        $('tab-' + v).setAttribute('aria-selected', v === name);
+      }
+      if (name === 'painel') renderDash(); else renderList();
+    }
+    $('tab-painel').addEventListener('click', () => showView('painel'));
+    $('tab-clientes').addEventListener('click', () => showView('clientes'));
+
+    /* ---------- Painel ---------- */
+    function renderDash() {
+      const t = today();
+      const total = list.length;
+      const ativos = list.filter(c => c.status === 'ativo').length;
+      const novos30 = list.filter(c => daysUntil(c.criado) >= -30).length;
+      const novosAnt = list.filter(c => { const d = daysUntil(c.criado); return d < -30 && d >= -60; }).length;
+      const pend = list.filter(c => c.retorno && c.status !== 'inativo' && c.retorno <= addDays(7));
+      const late = list.filter(c => c.retorno && c.status !== 'inativo' && c.retorno < t).length;
+
+      $('today-label').textContent = 'Resumo de ' + new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('k-total').textContent = total;
+      $('k-total-h').textContent = total ? `${plural(list.filter(c => c.tipo === 'pj').length, 'empresa', 'empresas')} · ${list.filter(c => c.tipo === 'pf').length} pessoas físicas` : 'Nenhum cliente ainda';
+      $('k-ativos').textContent = ativos;
+      $('k-ativos-h').textContent = total ? `${Math.round(ativos / total * 100)}% da base` : ' ';
+      $('k-novos').textContent = novos30;
+      const diff = novos30 - novosAnt;
+      $('k-novos-h').textContent = total ? (diff === 0 ? 'Igual aos 30 dias anteriores' : `${diff > 0 ? '▲' : '▼'} ${Math.abs(diff)} em relação aos 30 dias anteriores`) : ' ';
+      $('k-novos-h').className = 'hint' + (diff > 0 ? ' up' : '');
+      $('k-ret').textContent = pend.length;
+      $('k-ret-h').textContent = late ? `⚠ ${plural(late, 'atrasado', 'atrasados')}` : (pend.length ? 'para os próximos 7 dias' : 'Nenhum retorno próximo');
+      $('k-ret-h').className = 'hint' + (late ? ' alert' : '');
+
+      // Novos por mês (6 meses)
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push({ key: `${d.getFullYear()}-${pad(d.getMonth() + 1)}`, label: d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', ''), full: d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }); }
+      months.forEach(m => m.n = list.filter(c => c.criado.startsWith(m.key)).length);
+      const max = Math.max(1, ...months.map(m => m.n));
+      $('chart-months').innerHTML = months.map(m => `<div class="col-item" tabindex="0" aria-label="${m.full}: ${plural(m.n, 'novo cliente', 'novos clientes')}">
+          <span class="v">${m.n}</span><div class="col-bar" style="height:${(m.n / max * 80).toFixed(1)}%"></div>
+          <span class="tip">${m.full}: ${plural(m.n, 'novo cliente', 'novos clientes')}</span></div>`).join('');
+      $('chart-months-l').innerHTML = months.map(m => `<span>${m.label}</span>`).join('');
+
+      // Situação
+      const counts = Object.keys(STATUS).map(k => [k, list.filter(c => c.status === k).length]);
+      $('chart-status').innerHTML = total ? `
+        <div class="stack" role="img" aria-label="${counts.map(([k, n]) => `${STATUS[k]}: ${n}`).join(', ')}">
+          ${counts.filter(([, n]) => n).map(([k, n]) => `<i style="width:${n / total * 100}%;background:${STATUS_BAR[k]}" title="${STATUS[k]}: ${n}"></i>`).join('')}
+        </div>
+        <div class="legend">${counts.map(([k, n]) => `<span><i class="sw" style="background:${STATUS_BAR[k]}"></i>${STATUS[k]} <b>${n}</b> <span class="muted">(${Math.round(n / total * 100)}%)</span></span>`).join('')}</div>`
+        : '<p class="empty-sm">Sem dados ainda.</p>';
+
+      // Cidades
+      const cities = {};
+      list.forEach(c => { if (c.cidade) { const k = c.cidade + (c.uf ? ' / ' + c.uf : ''); cities[k] = (cities[k] || 0) + 1; } });
+      const top = Object.entries(cities).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+      const cmax = top.length ? top[0][1] : 1;
+      $('chart-cities').innerHTML = top.length ? top.map(([city, n]) => `<div class="hbar" tabindex="0" aria-label="${esc(city)}: ${plural(n, 'cliente', 'clientes')}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(city)}</span>
+          <div class="track"><div class="fill" style="width:${n / cmax * 100}%;background:var(--brand)"></div></div>
+          <span class="n">${n}</span><span class="tip">${esc(city)}: ${plural(n, 'cliente', 'clientes')} (${Math.round(n / total * 100)}%)</span></div>`).join('')
+        : '<p class="empty-sm">Cadastre clientes com cidade para ver este gráfico.</p>';
+
+      // Agenda
+      const agenda = list.filter(c => c.retorno && c.status !== 'inativo').sort((a, b) => a.retorno.localeCompare(b.retorno)).slice(0, 6);
+      $('agenda').innerHTML = agenda.length ? agenda.map(c => {
+        const d = daysUntil(c.retorno);
+        const [cls, txt] = d < 0 ? ['late', `${-d}d atrasado`] : d === 0 ? ['today', 'Hoje'] : d === 1 ? ['', 'Amanhã'] : ['', fmtDate(c.retorno).slice(0, 5)];
+        return `<li><span class="when ${cls}">${txt}</span><button data-open="${c.id}"><b>${esc(c.nome)}</b><small>${esc(c.tel)} · ${STATUS[c.status]}</small></button></li>`;
+      }).join('') : '<li class="empty-sm">Nenhum retorno agendado. Defina um “Próximo contato” no cadastro do cliente.</li>';
+
+      $('badge-late').hidden = !late;
+      $('badge-late').textContent = late;
+    }
+    $('agenda').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openDrawer(+b.dataset.open); });
+
+    /* ---------- Lista ---------- */
     function filtered() {
-      const q = norm(state.q.trim());
-      const qd = digits(state.q);
-      let rows = list.filter(c =>
+      const q = norm(state.q.trim()), qd = digits(state.q);
+      const rows = list.filter(c =>
         (!state.status || c.status === state.status) &&
-        (!q || norm(`${c.nome} ${c.email} ${c.cidade} ${c.uf}`).includes(q) || (qd.length >= 3 && digits(c.tel).includes(qd))));
-      const key = state.sort, dir = state.dir === 'asc' ? 1 : -1;
-      rows.sort((a, b) => {
-        const va = key === 'cidade' ? `${a.cidade} ${a.uf}` : key === 'status' ? STATUS[a.status] : a[key];
-        const vb = key === 'cidade' ? `${b.cidade} ${b.uf}` : key === 'status' ? STATUS[b.status] : b[key];
-        return String(va).localeCompare(String(vb), 'pt-BR', { sensitivity: 'base' }) * dir || b.id - a.id;
-      });
-      return rows;
+        (!state.tipo || c.tipo === state.tipo) &&
+        (!state.tag || c.tags.includes(state.tag)) &&
+        (!q || norm(`${c.nome} ${c.email} ${c.cidade} ${c.uf} ${c.bairro} ${c.tags.join(' ')}`).includes(q) ||
+          (qd.length >= 3 && (digits(c.tel).includes(qd) || digits(c.doc).includes(qd)))));
+      const k = state.sort, dir = state.dir === 'asc' ? 1 : -1;
+      const val = c => k === 'status' ? STATUS[c.status] : k === 'cidade' ? `${c.cidade} ${c.uf}` : k === 'retorno' ? (c.retorno || '9999') : c[k];
+      return rows.sort((a, b) => String(val(a)).localeCompare(String(val(b)), 'pt-BR', { sensitivity: 'base' }) * dir || b.id - a.id);
     }
 
-    function render() {
-      // Estatísticas
-      $('n-total').textContent = list.length;
-      for (const s of Object.keys(STATUS)) $('n-' + s).textContent = list.filter(c => c.status === s).length;
+    function renderList() {
+      // filtro de etiquetas
+      const tags = allTags();
+      if (state.tag && !tags.includes(state.tag)) state.tag = '';
+      $('f-tag').innerHTML = '<option value="">Todas as etiquetas</option>' + tags.map(t => `<option${t === state.tag ? ' selected' : ''}>${esc(t)}</option>`).join('');
+      $('tag-list').innerHTML = tags.map(t => `<option value="${esc(t)}">`).join('');
 
+      sel = new Set([...sel].filter(id => byId(id)));
       const rows = filtered();
       const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
       state.page = Math.min(state.page, pages);
       const start = (state.page - 1) * PER_PAGE;
       const page = rows.slice(start, start + PER_PAGE);
-      $('count').textContent = rows.length === list.length
-        ? `${list.length} cliente${list.length === 1 ? '' : 's'}`
-        : `${rows.length} de ${list.length} clientes`;
+      $('count').textContent = rows.length === list.length ? plural(list.length, 'cliente', 'clientes') : `${rows.length} de ${list.length} clientes`;
 
-      const th = (key, label) => {
-        const sort = state.sort === key ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none';
-        const arr = state.sort === key ? (state.dir === 'asc' ? '▲' : '▼') : '↕';
-        return `<th aria-sort="${sort}"><button type="button" data-sort="${key}">${label} <span class="arr">${arr}</span></button></th>`;
+      const th = (key, label, cls = '') => {
+        const s = state.sort === key ? (state.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+        const a = state.sort === key ? (state.dir === 'asc' ? '▲' : '▼') : '↕';
+        return `<th class="${cls}" aria-sort="${s}"><button type="button" data-sort="${key}">${label} <span class="arr">${a}</span></button></th>`;
       };
+      const t = today();
+      const allOnPage = page.length && page.every(c => sel.has(c.id));
 
       if (!list.length) {
-        $('table').innerHTML = `<div class="empty"><b>Nenhum cliente cadastrado ainda</b>Clique em “+ Novo cliente” ou em “Carregar exemplo” para ver o sistema funcionando.</div>`;
+        $('table').innerHTML = `<div class="empty"><b>Nenhum cliente cadastrado ainda</b>Clique em “+ Novo cliente”, importe uma planilha ou carregue os dados de exemplo.</div>`;
       } else if (!rows.length) {
-        $('table').innerHTML = `<div class="empty"><b>Nenhum cliente encontrado</b>Tente buscar outro termo ou mudar o filtro.</div>`;
+        $('table').innerHTML = `<div class="empty"><b>Nenhum cliente encontrado</b>Tente outro termo de busca ou limpe os filtros.</div>`;
       } else {
         $('table').innerHTML = `<table>
-          <thead><tr>${th('nome', 'Cliente')}<th>Telefone</th>${th('cidade', 'Cidade')}${th('status', 'Situação')}${th('criado', 'Cadastro')}<th><span class="sr-only">Ações</span></th></tr></thead>
-          <tbody>${page.map(c => `<tr>
-            <td class="c-who" data-label="Cliente"><div class="who"><span class="avatar" aria-hidden="true">${esc(initials(c.nome))}</span><div><b>${esc(c.nome)}</b><small>${esc(c.email)}</small></div></div></td>
-            <td data-label="Telefone">${esc(c.tel)}</td>
-            <td data-label="Cidade">${c.cidade ? esc(c.cidade) + (c.uf ? ' / ' + c.uf : '') : '<span class="muted">—</span>'}</td>
-            <td data-label="Situação"><span class="status ${c.status}">${STATUS[c.status]}</span></td>
-            <td data-label="Cadastro" class="muted">${fmtDate(c.criado)}</td>
-            <td class="c-act"><div class="actions">
-              <button class="icon" data-edit="${c.id}" aria-label="Editar ${esc(c.nome)}" title="Editar">✏️</button>
-              <button class="icon del" data-del="${c.id}" aria-label="Excluir ${esc(c.nome)}" title="Excluir">🗑️</button>
-            </div></td>
-          </tr>`).join('')}</tbody></table>`;
+          <thead><tr>
+            <th class="ck"><input type="checkbox" id="ck-all" aria-label="Selecionar todos desta página" ${allOnPage ? 'checked' : ''}></th>
+            ${th('nome', 'Cliente')}<th>Telefone</th>${th('cidade', 'Cidade', 'c-city')}${th('status', 'Situação')}<th class="c-tags">Etiquetas</th>${th('retorno', 'Retorno')}${th('criado', 'Cadastro')}
+          </tr></thead>
+          <tbody>${page.map(c => {
+            const rc = c.retorno ? (c.retorno < t ? 'late' : c.retorno === t ? 'today' : '') : '';
+            return `<tr data-row="${c.id}" class="${sel.has(c.id) ? 'sel' : ''}">
+              <td class="ck"><input type="checkbox" data-ck="${c.id}" aria-label="Selecionar ${esc(c.nome)}" ${sel.has(c.id) ? 'checked' : ''}></td>
+              <td class="c-who" data-label="Cliente"><div class="who"><span class="avatar ${c.tipo}" aria-hidden="true">${esc(initials(c.nome, c.tipo))}</span><div><b>${esc(c.nome)}</b><small>${esc(c.email)}</small></div></div></td>
+              <td data-label="Telefone">${esc(c.tel)}</td>
+              <td class="c-city" data-label="Cidade">${c.cidade ? esc(c.cidade) + (c.uf ? ' / ' + c.uf : '') : '<span class="muted">—</span>'}</td>
+              <td data-label="Situação"><span class="status ${c.status}">${STATUS[c.status]}</span></td>
+              <td class="c-tags" data-label="Etiquetas">${c.tags.length ? `<div class="tags">${c.tags.map(x => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : ''}</td>
+              <td class="c-ret" data-label="Retorno">${c.retorno ? `<span class="ret ${rc}">${rc === 'late' ? '⚠ ' : ''}${fmtDate(c.retorno)}</span>` : ''}</td>
+              <td data-label="Cadastro" class="muted">${fmtDate(c.criado)}</td>
+            </tr>`; }).join('')}</tbody></table>`;
       }
 
       $('pager').style.display = rows.length > PER_PAGE ? 'flex' : 'none';
       $('pager').innerHTML = `<span>Mostrando ${start + 1}–${Math.min(start + PER_PAGE, rows.length)} de ${rows.length}</span>
-        <div class="btns"><button class="btn" data-page="-1" ${state.page === 1 ? 'disabled' : ''}>‹ Anterior</button>
-        <button class="btn" data-page="1" ${state.page === pages ? 'disabled' : ''}>Próxima ›</button></div>`;
+        <div class="btns"><button class="btn btn-sm" data-page="-1" ${state.page === 1 ? 'disabled' : ''}>‹ Anterior</button>
+        <button class="btn btn-sm" data-page="1" ${state.page === pages ? 'disabled' : ''}>Próxima ›</button></div>`;
+
+      $('subbar').classList.toggle('selecting', sel.size > 0);
+      $('sel-count').textContent = plural(sel.size, 'selecionado', 'selecionados');
+      renderDashBadge();
+    }
+    function renderDashBadge() {
+      const late = list.filter(c => c.retorno && c.status !== 'inativo' && c.retorno < today()).length;
+      $('badge-late').hidden = !late; $('badge-late').textContent = late;
+    }
+    const refresh = () => { save(); $('view-painel').hidden ? renderList() : renderDash(); if (openId) byId(openId) ? openDrawer(openId) : closeDrawer(); };
+
+    $('table').addEventListener('click', e => {
+      const s = e.target.closest('[data-sort]');
+      if (s) { const k = s.dataset.sort;
+        state.dir = state.sort === k ? (state.dir === 'asc' ? 'desc' : 'asc') : (k === 'criado' ? 'desc' : 'asc');
+        state.sort = k; state.page = 1; return renderList(); }
+      if (e.target.id === 'ck-all') {
+        const ids = filtered().slice((state.page - 1) * PER_PAGE, state.page * PER_PAGE).map(c => c.id);
+        ids.forEach(id => e.target.checked ? sel.add(id) : sel.delete(id)); return renderList(); }
+      const ck = e.target.closest('[data-ck]');
+      if (ck) { const id = +ck.dataset.ck; ck.checked ? sel.add(id) : sel.delete(id); return renderList(); }
+      if (e.target.closest('td.ck')) return;
+      const row = e.target.closest('[data-row]');
+      if (row) openDrawer(+row.dataset.row);
+    });
+    $('pager').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b && !b.disabled) { state.page += +b.dataset.page; renderList(); } });
+    $('q').addEventListener('input', e => { state.q = e.target.value; state.page = 1; renderList(); });
+    for (const [id, k] of [['f-status', 'status'], ['f-tipo', 'tipo'], ['f-tag', 'tag']])
+      $(id).addEventListener('change', e => { state[k] = e.target.value; state.page = 1; renderList(); });
+
+    // Ações em lote
+    $('bulk-status').addEventListener('change', e => {
+      const v = e.target.value; if (!v) return;
+      list.forEach(c => { if (sel.has(c.id)) c.status = v; });
+      toast(`${plural(sel.size, 'cliente atualizado', 'clientes atualizados')} para “${STATUS[v]}”`);
+      e.target.value = ''; sel.clear(); refresh();
+    });
+    $('bulk-clear').addEventListener('click', () => { sel.clear(); renderList(); });
+    $('bulk-del').addEventListener('click', () => {
+      if (!confirm(`Excluir ${plural(sel.size, 'cliente selecionado', 'clientes selecionados')}?`)) return;
+      removeClients([...sel]);
+    });
+
+    function removeClients(ids) {
+      const removed = list.filter(c => ids.includes(c.id));
+      list = list.filter(c => !ids.includes(c.id));
+      ids.forEach(id => sel.delete(id));
+      lastDeleted = removed;
+      refresh();
+      toast(removed.length === 1 ? `${removed[0].nome} foi excluído` : `${removed.length} clientes excluídos`, () => {
+        list.push(...lastDeleted); lastDeleted = null; refresh(); toast('Exclusão desfeita ✓');
+      });
     }
 
-    // Formulário
-    $('uf').innerHTML = '<option value="">—</option>' + UFS.map(u => `<option>${u}</option>`).join('');
-    $('tel').addEventListener('input', e => { e.target.value = maskPhone(e.target.value); });
+    /* ---------- Ficha do cliente ---------- */
+    function openDrawer(id) {
+      const c = byId(id); if (!c) return;
+      openId = id;
+      $('dr-avatar').className = 'avatar ' + c.tipo;
+      $('dr-avatar').textContent = initials(c.nome, c.tipo);
+      $('dr-name').textContent = c.nome;
+      $('dr-meta').innerHTML = `<span class="status ${c.status}">${STATUS[c.status]}</span><span>${c.tipo === 'pj' ? 'Empresa' : 'Pessoa física'}</span><span>· cliente desde ${fmtDate(c.criado)}</span>`;
+      const addr = [c.rua && `${c.rua}${c.numero ? ', ' + c.numero : ''}`, c.bairro, c.cidade && `${c.cidade}${c.uf ? ' / ' + c.uf : ''}`, c.cep && `CEP ${c.cep}`].filter(Boolean);
+      const d = c.retorno ? daysUntil(c.retorno) : null;
+      const notes = [...c.interacoes].sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+      $('dr-body').innerHTML = `
+        <div class="dr-sec"><h3>Contato</h3><dl class="kv">
+          <dt>E-mail</dt><dd><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd>
+          <dt>Telefone</dt><dd>${esc(c.tel)}</dd>
+          <dt>${c.tipo === 'pj' ? 'CNPJ' : 'CPF'}</dt><dd>${c.doc ? esc(c.doc) : '<span class="muted">não informado</span>'}</dd>
+          <dt>Endereço</dt><dd>${addr.length ? esc(addr.join(' · ')) : '<span class="muted">não informado</span>'}</dd>
+        </dl></div>
+        <div class="dr-sec"><h3>Relacionamento</h3><dl class="kv">
+          <dt>Próximo contato</dt><dd>${c.retorno ? `<span class="ret ${d < 0 ? 'late' : d === 0 ? 'today' : ''}">${fmtDate(c.retorno)}${d < 0 ? ` · ${-d} dia${d < -1 ? 's' : ''} atrasado` : d === 0 ? ' · hoje' : ''}</span>` : '<span class="muted">não agendado</span>'}</dd>
+          <dt>Etiquetas</dt><dd>${c.tags.length ? `<div class="tags">${c.tags.map(x => `<span class="tagc">${esc(x)}</span>`).join('')}</div>` : '<span class="muted">nenhuma</span>'}</dd>
+        </dl>${c.obs ? `<p class="obs" style="margin-top:10px">${esc(c.obs)}</p>` : ''}</div>
+        <div class="dr-sec"><h3>Histórico de contatos (${c.interacoes.length})</h3>
+          <form class="note-form" id="note-form">
+            <div class="r"><label class="sr-only" for="note-type">Tipo</label>
+              <select id="note-type">${Object.entries(NOTE_TYPES).map(([k, [i, l]]) => `<option value="${k}">${i} ${l}</option>`).join('')}</select>
+              <label class="sr-only" for="note-date">Data</label><input type="date" id="note-date" value="${today()}" max="${today()}" style="padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:.88rem"></div>
+            <label class="sr-only" for="note-text">O que foi conversado</label>
+            <textarea id="note-text" maxlength="400" placeholder="O que foi conversado? Ex.: enviou orçamento, retornar sexta."></textarea>
+            <div><button class="btn btn-sm btn-primary" type="submit">Registrar contato</button></div>
+          </form>
+          ${notes.length ? `<ul class="timeline">${notes.map(n => `<li><span class="ti" aria-hidden="true">${NOTE_TYPES[n.tipo][0]}</span><div class="tc">
+              <small><span>${NOTE_TYPES[n.tipo][1]} · ${fmtDate(n.data)}</span><button class="x" data-note-del="${n.id}" aria-label="Excluir registro">excluir</button></small>
+              <p>${esc(n.texto)}</p></div></li>`).join('')}</ul>` : '<p class="empty-sm">Nenhum contato registrado ainda.</p>'}
+        </div>`;
+      document.body.classList.add('drawer-open');
+      $('drawer').setAttribute('aria-hidden', 'false');
+    }
+    function closeDrawer() { openId = null; document.body.classList.remove('drawer-open'); $('drawer').setAttribute('aria-hidden', 'true'); }
+    $('dr-close').addEventListener('click', closeDrawer);
+    $('drawer-bg').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId && !$('dlg').open) closeDrawer(); });
+    $('dr-edit').addEventListener('click', () => openForm(byId(openId)));
+    $('dr-del').addEventListener('click', () => { const c = byId(openId); if (c && confirm(`Excluir ${c.nome}?`)) removeClients([c.id]); });
+    $('dr-body').addEventListener('submit', e => {
+      if (e.target.id !== 'note-form') return;
+      e.preventDefault();
+      const texto = $('note-text').value.trim();
+      if (!texto) { $('note-text').focus(); return toast('Escreva o que foi conversado'); }
+      byId(openId).interacoes.push({ id: Date.now(), tipo: $('note-type').value, data: $('note-date').value || today(), texto });
+      refresh(); toast('Contato registrado ✓');
+    });
+    $('dr-body').addEventListener('click', e => {
+      const b = e.target.closest('[data-note-del]'); if (!b) return;
+      const c = byId(openId); c.interacoes = c.interacoes.filter(n => n.id !== +b.dataset.noteDel); refresh();
+    });
 
+    /* ---------- Formulário ---------- */
+    $('uf').innerHTML = '<option value="">—</option>' + UFS.map(u => `<option>${u}</option>`).join('');
+    const tipo = () => document.querySelector('input[name=tipo]:checked').value;
+    function applyTipo() {
+      const pj = tipo() === 'pj';
+      $('l-nome').innerHTML = (pj ? 'Razão social / nome da empresa' : 'Nome completo') + ' <i>*</i>';
+      $('l-doc').textContent = pj ? 'CNPJ' : 'CPF';
+      $('doc').placeholder = pj ? '00.000.000/0000-00' : '000.000.000-00';
+      $('doc').value = pj ? maskCNPJ($('doc').value) : maskCPF($('doc').value);
+    }
+    document.querySelectorAll('input[name=tipo]').forEach(r => r.addEventListener('change', applyTipo));
+    $('tel').addEventListener('input', e => e.target.value = maskPhone(e.target.value));
+    $('doc').addEventListener('input', e => e.target.value = tipo() === 'pj' ? maskCNPJ(e.target.value) : maskCPF(e.target.value));
+
+    let cepReq = 0;
+    $('cep').addEventListener('input', async e => {
+      e.target.value = maskCEP(e.target.value);
+      const d = digits(e.target.value), help = $('cep-help');
+      help.className = 'help';
+      if (d.length < 8) { help.textContent = 'Digite o CEP para preencher o endereço automaticamente.'; return; }
+      const my = ++cepReq;
+      help.textContent = 'Buscando endereço…';
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${d}/json/`);
+        const j = await r.json();
+        if (my !== cepReq) return;
+        if (j.erro) { help.textContent = 'CEP não encontrado. Preencha o endereço manualmente.'; help.className = 'help bad'; return; }
+        $('rua').value = j.logradouro || $('rua').value;
+        $('bairro').value = j.bairro || $('bairro').value;
+        $('cidade').value = j.localidade || '';
+        $('uf').value = j.uf || '';
+        help.textContent = '✓ Endereço encontrado. Confira e informe o número.'; help.className = 'help ok';
+        $('numero').focus();
+      } catch {
+        if (my === cepReq) { help.textContent = 'Não foi possível buscar o CEP agora. Preencha manualmente.'; help.className = 'help bad'; }
+      }
+    });
+
+    const FIELDS = ['nome', 'doc', 'email', 'tel', 'cep', 'rua', 'numero', 'bairro', 'cidade', 'uf', 'status', 'retorno', 'obs'];
     function openForm(c) {
       editing = c ? c.id : null;
       $('dlg-title').textContent = c ? 'Editar cliente' : 'Novo cliente';
       $('save').textContent = c ? 'Salvar alterações' : 'Salvar cliente';
       $('form').reset();
-      document.querySelectorAll('.field').forEach(f => { f.classList.remove('invalid'); f.querySelector('.err').textContent = ''; });
-      if (c) for (const k of ['nome', 'email', 'tel', 'cidade', 'uf', 'status', 'obs']) $(k).value = c[k] || '';
+      document.querySelectorAll('#form .field').forEach(f => { f.classList.remove('invalid'); const er = f.querySelector('.err'); if (er) er.textContent = ''; });
+      $('cep-help').textContent = 'Digite o CEP para preencher o endereço automaticamente.'; $('cep-help').className = 'help';
+      $('tipo-' + (c ? c.tipo : 'pf')).checked = true;
+      if (c) { FIELDS.forEach(k => $(k).value = c[k] || ''); $('tags-in').value = c.tags.join(', '); }
+      applyTipo();
       $('dlg').showModal();
       $('nome').focus();
     }
-    function closeForm() { $('dlg').close(); }
-
-    function setErr(id, msg) {
-      const f = $(id).closest('.field');
-      f.classList.toggle('invalid', !!msg);
-      f.querySelector('.err').textContent = msg || '';
-      return !msg;
-    }
-
-    $('form').addEventListener('submit', e => {
-      e.preventDefault();
-      const data = {
-        nome: $('nome').value.trim().replace(/\s+/g, ' '),
-        email: $('email').value.trim().toLowerCase(),
-        tel: maskPhone($('tel').value),
-        cidade: $('cidade').value.trim(),
-        uf: $('uf').value,
-        status: $('status').value,
-        obs: $('obs').value.trim()
-      };
-      const dup = list.find(c => c.email === data.email && c.id !== editing);
-      const ok = [
-        setErr('nome', data.nome.split(' ').length < 2 ? 'Digite nome e sobrenome.' : ''),
-        setErr('email', !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email) ? 'Digite um e-mail válido.' : dup ? 'Este e-mail já está cadastrado.' : ''),
-        setErr('tel', ![10, 11].includes(digits(data.tel).length) ? 'Digite o telefone com DDD.' : '')
-      ];
-      const firstBad = ['nome', 'email', 'tel'][ok.indexOf(false)];
-      if (firstBad) return $(firstBad).focus();
-
-      if (editing) {
-        Object.assign(list.find(c => c.id === editing), data);
-        toast('Cliente atualizado ✓');
-      } else {
-        list.push({ id: Date.now(), criado: today(), ...data });
-        state = { ...state, q: '', status: '', sort: 'criado', dir: 'desc', page: 1 };
-        $('q').value = ''; $('f-status').value = '';
-        toast('Cliente cadastrado ✓');
-      }
-      save(); closeForm(); render();
-    });
-
+    const closeForm = () => $('dlg').close();
     $('new').addEventListener('click', () => openForm());
     $('close').addEventListener('click', closeForm);
     $('cancel').addEventListener('click', closeForm);
 
-    // Tabela: ordenar, editar, excluir, paginar
-    $('table').addEventListener('click', e => {
-      const s = e.target.closest('[data-sort]');
-      if (s) {
-        const key = s.dataset.sort;
-        state.dir = state.sort === key && state.dir === 'asc' ? 'desc' : 'asc';
-        if (state.sort !== key && key === 'criado') state.dir = 'desc';
-        state.sort = key; state.page = 1; render(); return;
+    function setErr(id, msg) {
+      const f = $(id).closest('.field'); f.classList.toggle('invalid', !!msg); f.querySelector('.err').textContent = msg || ''; return !msg;
+    }
+    $('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = Object.fromEntries(FIELDS.map(k => [k, $(k).value.trim()]));
+      data.tipo = tipo();
+      data.nome = data.nome.replace(/\s+/g, ' ');
+      data.email = data.email.toLowerCase();
+      data.tel = maskPhone(data.tel);
+      const known = allTags();
+      data.tags = [...new Set($('tags-in').value.split(',').map(t => t.trim()).filter(Boolean)
+        .map(t => known.find(k => norm(k) === norm(t)) || t[0].toUpperCase() + t.slice(1)))].slice(0, 6);
+      const docD = digits(data.doc);
+      const dupEmail = list.find(c => c.email === data.email && c.id !== editing);
+      const dupDoc = docD && list.find(c => digits(c.doc) === docD && c.id !== editing);
+      const checks = {
+        nome: data.tipo === 'pf' && data.nome.split(' ').length < 2 ? 'Digite nome e sobrenome.' : data.nome.length < 2 ? 'Digite o nome da empresa.' : '',
+        doc: !docD ? '' : data.tipo === 'pf' ? (validCPF(docD) ? '' : 'CPF inválido. Confira os números.') : (validCNPJ(docD) ? '' : 'CNPJ inválido. Confira os números.'),
+        email: !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email) ? 'Digite um e-mail válido.' : dupEmail ? `E-mail já cadastrado para ${dupEmail.nome}.` : '',
+        tel: ![10, 11].includes(digits(data.tel).length) ? 'Digite o telefone com DDD.' : ''
+      };
+      if (!checks.doc && dupDoc) checks.doc = `Documento já cadastrado para ${dupDoc.nome}.`;
+      const bad = Object.entries(checks).filter(([id, m]) => !setErr(id, m)).map(([id]) => id);
+      if (bad.length) return $(bad[0]).focus();
+
+      if (editing) { Object.assign(byId(editing), data); toast('Cliente atualizado ✓'); }
+      else {
+        const c = { id: Date.now(), criado: today(), interacoes: [], ...data };
+        list.push(c);
+        state = { ...state, q: '', status: '', tipo: '', tag: '', sort: 'criado', dir: 'desc', page: 1 };
+        $('q').value = ''; $('f-status').value = ''; $('f-tipo').value = '';
+        toast('Cliente cadastrado ✓');
       }
-      const ed = e.target.closest('[data-edit]');
-      if (ed) return openForm(list.find(c => c.id === +ed.dataset.edit));
-      const del = e.target.closest('[data-del]');
-      if (del) {
-        const c = list.find(x => x.id === +del.dataset.del);
-        if (confirm(`Excluir ${c.nome}? Isso não pode ser desfeito.`)) {
-          list = list.filter(x => x.id !== c.id); save(); render(); toast('Cliente excluído');
-        }
-      }
-    });
-    $('pager').addEventListener('click', e => {
-      const b = e.target.closest('[data-page]');
-      if (b && !b.disabled) { state.page += +b.dataset.page; render(); }
+      closeForm(); refresh();
     });
 
-    // Busca e filtro
-    $('q').addEventListener('input', e => { state.q = e.target.value; state.page = 1; render(); });
-    $('f-status').addEventListener('change', e => { state.status = e.target.value; state.page = 1; render(); });
-
-    // Exemplo, exportar, apagar
-    $('sample').addEventListener('click', () => {
+    /* ---------- Exemplo, importar, exportar ---------- */
+    function loadSample() {
       if (list.length && !confirm('Adicionar clientes de exemplo aos que você já tem?')) return;
-      const people = [
-        ['Ana Beatriz Souza', 'Campinas', 'SP', 'ativo', 'Cliente desde a inauguração.'],
-        ['Bruno Henrique Lima', 'Belo Horizonte', 'MG', 'lead', 'Pediu orçamento por e-mail.'],
-        ['Carla Mendes', 'Curitiba', 'PR', 'ativo', ''],
-        ['Diego Fernandes', 'Recife', 'PE', 'inativo', 'Sem compras há 6 meses.'],
-        ['Eduarda Rocha', 'Salvador', 'BA', 'ativo', 'Prefere contato à tarde.'],
-        ['Felipe Araújo', 'Porto Alegre', 'RS', 'lead', 'Veio pelo Instagram.'],
-        ['Gabriela Martins', 'Fortaleza', 'CE', 'ativo', ''],
-        ['Henrique Costa', 'Goiânia', 'GO', 'lead', 'Quer conhecer os planos.'],
-        ['Isabela Ribeiro', 'Florianópolis', 'SC', 'ativo', 'Indicou duas amigas.'],
-        ['João Pedro Alves', 'Manaus', 'AM', 'inativo', ''],
-        ['Larissa Nogueira', 'Vitória', 'ES', 'ativo', ''],
-        ['Marcos Vinícius Dias', 'Brasília', 'DF', 'lead', 'Retornar na próxima semana.']
+      const S = [
+        ['pf', 'Ana Beatriz Souza', 'Campinas', 'SP', 'Cambuí', 'ativo', ['VIP'], 3, 'Cliente desde a inauguração.'],
+        ['pj', 'Padaria Pão Dourado Ltda', 'Belo Horizonte', 'MG', 'Savassi', 'ativo', ['Contrato mensal'], 8, 'Pedido toda segunda-feira.'],
+        ['pf', 'Bruno Henrique Lima', 'Belo Horizonte', 'MG', 'Funcionários', 'lead', ['Orçamento'], -2, 'Pediu orçamento por e-mail.'],
+        ['pf', 'Carla Mendes', 'Curitiba', 'PR', 'Batel', 'ativo', [], 14, ''],
+        ['pf', 'Diego Fernandes', 'Recife', 'PE', 'Boa Viagem', 'inativo', [], 0, 'Sem compras há 6 meses.'],
+        ['pj', 'Studio Bella Estética ME', 'Campinas', 'SP', 'Taquaral', 'lead', ['Indicação', 'Orçamento'], 0, 'Indicada pela Ana Beatriz.'],
+        ['pf', 'Eduarda Rocha', 'Salvador', 'BA', 'Barra', 'ativo', ['VIP'], 21, 'Prefere contato à tarde.'],
+        ['pf', 'Felipe Araújo', 'Porto Alegre', 'RS', 'Moinhos de Vento', 'lead', ['Instagram'], 1, 'Veio pelo Instagram.'],
+        ['pf', 'Gabriela Martins', 'Campinas', 'SP', 'Centro', 'ativo', [], 0, ''],
+        ['pj', 'Oficina Rota 7 Mecânica', 'Goiânia', 'GO', 'Setor Bueno', 'ativo', ['Contrato mensal'], 30, ''],
+        ['pf', 'Henrique Costa', 'Goiânia', 'GO', 'Setor Oeste', 'lead', ['Orçamento'], -5, 'Quer conhecer os planos.'],
+        ['pf', 'Isabela Ribeiro', 'Florianópolis', 'SC', 'Trindade', 'ativo', ['Indicação'], 0, 'Indicou duas amigas.'],
+        ['pf', 'João Pedro Alves', 'Manaus', 'AM', 'Adrianópolis', 'inativo', [], 0, ''],
+        ['pf', 'Larissa Nogueira', 'Curitiba', 'PR', 'Água Verde', 'ativo', [], 45, ''],
+        ['pj', 'Mercadinho Bom Preço', 'Recife', 'PE', 'Casa Forte', 'lead', ['Instagram'], 4, 'Interessado no plano anual.'],
+        ['pf', 'Marcos Vinícius Dias', 'Brasília', 'DF', 'Asa Sul', 'ativo', ['VIP'], 10, '']
       ];
+      const created = [3, 6, 9, 13, 18, 24, 31, 38, 47, 55, 64, 79, 92, 108, 126, 150];
+      const notesBank = [['ligacao', 'Ligou pedindo informações sobre preços.'], ['email', 'Enviado orçamento detalhado por e-mail.'], ['reuniao', 'Reunião de apresentação, gostou da proposta.'], ['whatsapp', 'Confirmou interesse pelo WhatsApp.']];
       const base = Date.now();
-      people.forEach(([nome, cidade, uf, status, obs], i) => {
-        const user = norm(nome).split(' ');
-        const email = `${user[0]}.${user[user.length - 1]}@exemplo.com`;
+      S.forEach(([tp, nome, cidade, uf, bairro, status, tags, ret, obs], i) => {
+        const w = norm(nome).replace(/[^a-z ]/g, '').split(' ').filter(Boolean);
+        const email = tp === 'pj' ? `contato@${w.slice(0, 2).join('')}.exemplo.com` : `${w[0]}.${w[w.length - 1]}@exemplo.com`;
         if (list.some(c => c.email === email)) return;
-        const d = new Date(); d.setDate(d.getDate() - (i * 9 + 2));
-        list.push({
-          id: base + i, nome, email, cidade, uf, status, obs,
-          tel: maskPhone('00' + String(900000000 + (i + 1) * 1234567).slice(0, 9)),
-          criado: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-        });
+        const criado = addDays(-created[i]);
+        const inter = [];
+        const nn = (i % 3) + (status === 'inativo' ? 0 : 1);
+        for (let k = 0; k < nn; k++) inter.push({ id: base + i * 10 + k, tipo: notesBank[(i + k) % 4][0], data: addDays(-Math.max(0, created[i] - 2 - k * 5)), texto: notesBank[(i + k) % 4][1] });
+        list.push({ id: base + i, tipo: tp, nome, doc: '', email, tel: maskPhone('00' + String(900000000 + (i + 1) * 1234567).slice(0, 9)),
+          cep: '', rua: '', numero: '', bairro, cidade, uf, status, tags, retorno: ret ? addDays(ret) : '', obs, criado, interacoes: inter });
       });
-      save(); render(); toast('Clientes de exemplo carregados');
-    });
+      refresh(); toast('Dados de exemplo carregados');
+    }
+    $('sample').addEventListener('click', loadSample);
+    $('sample-dash').addEventListener('click', loadSample);
 
+    const HEAD = ['Tipo', 'Nome', 'CPF/CNPJ', 'E-mail', 'Telefone', 'CEP', 'Rua', 'Número', 'Bairro', 'Cidade', 'UF', 'Situação', 'Etiquetas', 'Próximo contato', 'Cadastro', 'Observações'];
     $('export').addEventListener('click', () => {
       if (!list.length) return toast('Ainda não há clientes para exportar');
       const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const lines = [['Nome', 'E-mail', 'Telefone', 'Cidade', 'UF', 'Situação', 'Cadastro', 'Observações'].join(';')];
-      [...list].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).forEach(c =>
-        lines.push([q(c.nome), q(c.email), q(c.tel), q(c.cidade), c.uf, STATUS[c.status], fmtDate(c.criado), q(c.obs)].join(';')));
+      const lines = [HEAD.join(';')];
+      [...list].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).forEach(c => lines.push([
+        c.tipo === 'pj' ? 'Empresa' : 'Pessoa física', q(c.nome), q(c.doc), q(c.email), q(c.tel), q(c.cep), q(c.rua), q(c.numero), q(c.bairro), q(c.cidade), c.uf,
+        STATUS[c.status], q(c.tags.join(', ')), fmtDate(c.retorno), fmtDate(c.criado), q(c.obs)].join(';')));
       const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `clientes-${today()}.csv`;
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `clientes-${today()}.csv`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      toast(`${plural(list.length, 'cliente exportado', 'clientes exportados')} ✓`);
+    });
+
+    function parseCSV(text) {
+      text = text.replace(/^﻿/, '');
+      const sep = (text.split('\n')[0].match(/;/g) || []).length >= (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+      const rows = []; let row = [], cur = '', inQ = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (inQ) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else inQ = false; } else cur += ch; }
+        else if (ch === '"') inQ = true;
+        else if (ch === sep) { row.push(cur); cur = ''; }
+        else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+        else cur += ch;
+      }
+      if (cur || row.length) { row.push(cur); rows.push(row); }
+      return rows.filter(r => r.some(c => c.trim()));
+    }
+    $('import').addEventListener('click', () => $('file').click());
+    $('file').addEventListener('change', async e => {
+      const f = e.target.files[0]; e.target.value = '';
+      if (!f) return;
+      const rows = parseCSV(await f.text());
+      if (rows.length < 2) return toast('O arquivo está vazio ou não tem cabeçalho');
+      const h = rows[0].map(x => norm(x.trim()));
+      const col = (...names) => h.findIndex(x => names.some(n => x === n || x.startsWith(n)));
+      const ix = { nome: col('nome', 'razao social', 'cliente'), email: col('e-mail', 'email'), tel: col('telefone', 'celular', 'fone'), doc: col('cpf/cnpj', 'cpf', 'cnpj', 'documento'),
+        tipo: col('tipo'), cep: col('cep'), rua: col('rua', 'endereco', 'logradouro'), numero: col('numero'), bairro: col('bairro'), cidade: col('cidade'), uf: col('uf', 'estado'),
+        status: col('situacao', 'status'), tags: col('etiquetas', 'tags'), obs: col('observacoes', 'obs') };
+      if (ix.nome < 0 || ix.email < 0) return toast('O arquivo precisa ter as colunas “Nome” e “E-mail”');
+      const stMap = { ativo: 'ativo', interessado: 'lead', lead: 'lead', inativo: 'inativo' };
+      let ok = 0, skip = 0;
+      rows.slice(1).forEach((r, i) => {
+        const g = k => ix[k] >= 0 ? (r[ix[k]] || '').trim() : '';
+        const email = g('email').toLowerCase(), nome = g('nome');
+        if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || list.some(c => c.email === email)) { skip++; return; }
+        const doc = digits(g('doc'));
+        const tp = norm(g('tipo')).startsWith('emp') || doc.length === 14 ? 'pj' : 'pf';
+        list.push({ id: Date.now() + i, criado: today(), interacoes: [], tipo: tp, nome, email,
+          doc: doc ? (tp === 'pj' ? maskCNPJ(doc) : maskCPF(doc)) : '', tel: maskPhone(g('tel')), cep: maskCEP(g('cep')), rua: g('rua'), numero: g('numero'), bairro: g('bairro'),
+          cidade: g('cidade'), uf: UFS.includes(g('uf').toUpperCase()) ? g('uf').toUpperCase() : '', status: stMap[norm(g('status'))] || 'lead',
+          tags: g('tags').split(',').map(t => t.trim()).filter(Boolean), retorno: '', obs: g('obs') });
+        ok++;
+      });
+      refresh();
+      toast(`${plural(ok, 'cliente importado', 'clientes importados')}${skip ? ` · ${skip} ignorado${skip > 1 ? 's' : ''} (sem nome, e-mail inválido ou repetido)` : ''}`);
     });
 
     $('clear').addEventListener('click', () => {
       if (!list.length) return;
-      if (confirm(`Apagar TODOS os ${list.length} clientes? Isso não pode ser desfeito.`)) { list = []; save(); render(); toast('Todos os clientes foram apagados'); }
+      if (confirm(`Apagar TODOS os ${list.length} clientes? Isso não pode ser desfeito.`)) { list = []; sel.clear(); closeDrawer(); refresh(); toast('Todos os clientes foram apagados'); }
     });
 
-    render();
+    /* ---------- Início ---------- */
+    showView(list.length ? 'painel' : 'painel');
   </script>
 </body>
 </html>
