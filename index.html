@@ -113,6 +113,9 @@
     .t2 { background: linear-gradient(135deg, #3b2a12, #16213a); }
     .t3 { background: linear-gradient(135deg, #123b38, #16213a); }
     .project .body { padding: 24px; }
+    a.project { display: block; }
+    .live { font-size: .7rem; color: var(--accent-2); margin-bottom: 6px; display: inline-block; }
+    .open { display: inline-block; margin-top: 16px; color: var(--accent); font-weight: 600; font-size: .92rem; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .chip {
       font-size: .75rem; padding: 4px 10px; border-radius: 999px;
@@ -227,14 +230,16 @@
         <p>Projetos de demonstração que mostram o tipo de solução que eu entrego.</p>
       </div>
       <div class="grid">
-        <div class="card project">
+        <a class="card project" href="/projetos/controle-financeiro/">
           <div class="thumb t1">💰</div>
           <div class="body">
+            <span class="live mono">● Online · teste agora</span>
             <h3>Controle financeiro pessoal</h3>
-            <p>Planilha com lançamentos mensais, categorias, gráficos e resumo automático de gastos.</p>
-            <div class="chips"><span class="chip">Google Sheets</span><span class="chip">Dashboard</span></div>
+            <p>App web para lançar entradas e gastos, ver o saldo do mês, gráfico por categoria e exportar tudo para o Excel.</p>
+            <div class="chips"><span class="chip">JavaScript</span><span class="chip">Dashboard</span><span class="chip">Excel</span></div>
+            <span class="open">Abrir o app →</span>
           </div>
-        </div>
+        </a>
         <div class="card project">
           <div class="thumb t2">🛍️</div>
           <div class="body">
